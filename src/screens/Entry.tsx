@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { COPY, EXTRA } from '../constants/copy'
+import { COPY, EXTRA, EXTRA4 } from '../constants/copy'
 import { ErrorToggle } from '../components/ErrorToggle'
 import { SavedList } from '../components/SavedList'
 import type { LoadResult } from '../lib/storage'
@@ -37,6 +37,7 @@ export function Entry(p: Props) {
   const [notice, setNotice] = useState<'empty' | null>(null)
   const [urlError, setUrlError] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [histOpen, setHistOpen] = useState(true)
   const busyRef = useRef(false)
   const urlRef = useRef<HTMLInputElement>(null)
   const bodyRef = useRef<HTMLTextAreaElement>(null)
@@ -46,7 +47,12 @@ export function Entry(p: Props) {
   useEffect(() => {
     if (!p.focusReq) return
     const map = { url: urlRef, body: bodyRef, history: histRef, saved: savedRef }
+    if (p.focusReq.field === 'history') setHistOpen(true)
     const el = map[p.focusReq.field].current
+    if (!el && p.focusReq.field === 'history') {
+      setTimeout(() => histRef.current?.focus(), 0)
+      return
+    }
     if (el) {
       el.scrollIntoView?.({ block: 'center' })
       if (p.focusReq.field === 'saved') el.setAttribute('tabindex', '-1')
@@ -54,6 +60,7 @@ export function Entry(p: Props) {
     }
   }, [p.focusReq])
 
+  const nSentences = form.history.split('\n').filter((l) => l.trim()).length
   const start = () => {
     if (busyRef.current) return
     if (p.trialBlocked()) return
@@ -92,19 +99,30 @@ export function Entry(p: Props) {
 
       <div className="field">
         <label htmlFor="f-url">{EXTRA.urlLabel}</label>
-        <input
-          id="f-url"
-          ref={urlRef}
-          className="input"
-          type="url"
-          inputMode="url"
-          placeholder={EXTRA.urlPlaceholder}
-          value={form.url}
-          aria-invalid={urlError}
-          aria-describedby={urlError ? 'f-url-err' : undefined}
-          disabled={busy}
-          onChange={(e) => set('url', e.target.value)}
-        />
+        <div className="input-wrap">
+          <span className="input-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 11l6-6M6 5h5v5" /></svg>
+          </span>
+          <input
+            id="f-url"
+            ref={urlRef}
+            className="input"
+            type="url"
+            inputMode="url"
+            placeholder={EXTRA.urlPlaceholder}
+            value={form.url}
+            aria-invalid={urlError}
+            aria-describedby={urlError ? 'f-url-err' : undefined}
+            disabled={busy}
+            onChange={(e) => set('url', e.target.value)}
+          />
+          {form.url && !busy && (
+            <button type="button" className="input-clear" aria-label={EXTRA4.clearUrl} onClick={() => { set('url', ''); urlRef.current?.focus() }}>
+              ✕
+            </button>
+          )}
+        </div>
+        <span className="sources">{EXTRA4.sources}</span>
         {urlError && (
           <p id="f-url-err" className="msg-err" role="alert">
             {COPY.C13}
@@ -118,13 +136,31 @@ export function Entry(p: Props) {
         <span className="hint">{EXTRA.bodyHint}</span>
       </div>
 
-      <div className="field">
-        <label htmlFor="f-history">{EXTRA.historyLabel}</label>
-        <textarea id="f-history" ref={histRef} className="textarea" rows={5} value={form.history} disabled={busy} aria-describedby="f-history-hint" onChange={(e) => set('history', e.target.value)} />
-        <span id="f-history-hint" className="hint">
-          {COPY.C12}. {EXTRA.historyHint}
-        </span>
-      </div>
+      <section className="card card-resume" aria-labelledby="resume-title">
+        <div className="file-chip">
+          <span className="file-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 2h7l3 3v11H4z" /><path d="M7 9h5M7 12h5" /></svg>
+          </span>
+          <span className="file-meta">
+            <strong id="resume-title">{EXTRA4.resumeTitle}</strong>
+            <span className="hint">
+              {nSentences > 0 ? EXTRA4.resumeFile + ' · ' + EXTRA4.resumeSentences(nSentences) : EXTRA4.resumeEmpty}
+            </span>
+          </span>
+          <button type="button" className="btn btn-ghost btn-sm" aria-expanded={histOpen} aria-controls="f-history" disabled={busy} onClick={() => setHistOpen((v) => !v)}>
+            {histOpen ? EXTRA4.resumeClose : EXTRA4.resumeOpen}
+          </button>
+        </div>
+        {histOpen && (
+          <div className="field">
+            <label htmlFor="f-history">{EXTRA.historyLabel}</label>
+            <textarea id="f-history" ref={histRef} className="textarea" rows={5} value={form.history} disabled={busy} aria-describedby="f-history-hint" onChange={(e) => set('history', e.target.value)} />
+            <span id="f-history-hint" className="hint">
+              {COPY.C12}. {EXTRA.historyHint}
+            </span>
+          </div>
+        )}
+      </section>
 
       {notice === 'empty' && (
         <p className="notice notice-warn" role="alert">
@@ -141,10 +177,12 @@ export function Entry(p: Props) {
         </button>
       </div>
 
+      <p className="hint">{EXTRA4.startNote}</p>
+
       <ErrorToggle checked={p.errorMode} onChange={p.setErrorMode} disabled={busy} />
 
       <section ref={savedRef} aria-labelledby="saved-title" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <h2 id="saved-title">{EXTRA.savedListTitle}</h2>
+        <h2 id="saved-title">{EXTRA4.recentTitle}</h2>
         <SavedList result={p.versions} onDelete={p.onDeleteVersion} />
       </section>
 

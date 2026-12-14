@@ -5,7 +5,7 @@
 
 export const COPY = {
   // 헤더 / SC-01
-  C01: '공고핏',
+  C01: 'Verity',
   C02: '내 지원',
   C03: '+ 새 지원 시작',
   C04: '예시 채우기',
@@ -174,4 +174,23 @@ export const EXTRA3 = {
   summaryNone: '가장 먼저 보완할 항목은 없어요.',
   summaryNext: '아래 [AI 수정안 받기]로 수정안을 받아 승인 전에 하나씩 확인해 주세요.',
   summaryDone: '모든 항목이 충족이라 수정안 없이 마무리해도 돼요.',
+} as const
+
+// Verity 디자인 개편용 보조 문구 (spec 5절 표 밖)
+export const EXTRA4 = {
+  steps: ['공고 입력', '충족 체크', '수정안 검토'],
+  stepperLabel: '진행 단계',
+  tagline: '검증된 문장만 남아요',
+  sources: '원티드 · 사람인 · 잡코리아 · 회사 채용 페이지 지원',
+  clearUrl: '주소 지우기',
+  resumeTitle: '내 이력서',
+  resumeFile: '이력_예시.txt',
+  resumeEmpty: '아직 입력한 이력이 없어요',
+  resumeSentences: (n: number) => `문장 ${n}개`,
+  resumeOpen: '이력 입력 열기',
+  resumeClose: '이력 입력 접기',
+  startNote: '예시 결과는 약 2.5초 만에 만들어져요. 실제 AI 호출은 없어요.',
+  recentTitle: '최근 분석한 공고',
+  fitRate: (met: number, total: number) => `충족 ${met}/${total} · ${total ? Math.round((met / total) * 100) : 0}%`,
+  progressLabel: '진행률',
 } as const

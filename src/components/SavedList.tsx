@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { COPY, EXTRA } from '../constants/copy'
+import { COPY, EXTRA, EXTRA4 } from '../constants/copy'
 import type { SavedVersion } from '../types'
 import type { LoadResult } from '../lib/storage'
 
@@ -39,7 +39,8 @@ export function SavedList({ result, onDelete }: Props) {
                   <strong>{EXTRA.versionLabel(i + 1)}</strong>{' '}
                   <span className="hint">
                     {EXTRA.savedAt(fmt(v.savedAt))} · {EXTRA.sentencesCount(v.sentences.length)}
-                  </span>
+                  </span>{' '}
+                  {v.fit && <span className="badge badge-ok">{EXTRA4.fitRate(v.fit.met, v.fit.total)}</span>}
                 </span>
                 <span className="btn-row">
                   <button type="button" className="btn btn-sm" aria-expanded={openId === v.id} onClick={() => setOpenId(openId === v.id ? null : v.id)}>

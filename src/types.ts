@@ -49,6 +49,8 @@ export interface SavedVersion {
   jobTitle: string
   savedAt: string
   sentences: SavedSentence[]
+  /** 분석 시점 충족 항목 수 / 전체 요구 항목 수 (목록 표시용, 선택) */
+  fit?: { met: number; total: number }
 }
 
 export interface FormState {

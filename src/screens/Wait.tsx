@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { COPY, EXTRA } from '../constants/copy'
+import { COPY, EXTRA, EXTRA4 } from '../constants/copy'
 import { MOCK_WAIT_MS, SLOW_TOAST_MS, STEP_INTERVAL_MS, TIMEOUT_MS } from '../constants/timing'
 import { DisclaimerBanner } from '../components/Banner'
 import { startWait } from '../lib/waitTimer'
@@ -53,6 +53,9 @@ export function Wait({ purpose, onDone, onTimeout, onCancel, onSlow, onSlowEnd }
       {purpose === 'suggest' && <DisclaimerBanner />}
       <main className="screen" aria-busy="true" aria-labelledby="wait-title">
         <h1 id="wait-title">{title}</h1>
+        <div className="progress" role="progressbar" aria-label={EXTRA4.progressLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(((step + 1) / STEPS.length) * 100)}>
+          <span style={{ width: (((step + 1) / STEPS.length) * 100) + '%' }} />
+        </div>
         <ol className="steps" aria-label="진행 단계">
           {STEPS.map((s, i) => {
             const state = i < step ? 'done' : i === step ? 'active' : 'todo'

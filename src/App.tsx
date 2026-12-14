@@ -10,6 +10,7 @@ import { Wait, type Purpose } from './screens/Wait'
 import { Check } from './screens/Check'
 import { Review } from './screens/Review'
 import { Final } from './screens/Final'
+import { Stepper } from './components/Stepper'
 import { buildCards, composeFinal, initialDecision, type Decision, type FinalMode } from './lib/review'
 import { deleteVersion, loadVersions, isTrialBlocked, markTrialUsed, resetTrial, saveVersion, type LoadResult } from './lib/storage'
 import { RECHECK_MS } from './constants/timing'
@@ -89,6 +90,7 @@ export default function App() {
       jobTitle: scenario.jobTitle,
       savedAt: new Date().toISOString(),
       sentences: finalSentences,
+      fit: { met: reqs.filter((r) => r.status === 'met').length, total: reqs.length },
     })
     if (!ok) return false
     setVersions(loadVersions())
@@ -100,6 +102,7 @@ export default function App() {
     focus('saved')
     return true
   }
+  const stepNo = screen === 'entry' ? 1 : screen === 'wait' ? (purpose === 'analyze' ? 1 : 2) : screen === 'check' ? 2 : screen === 'review' ? 3 : 4
   const historyLines = form.history.split('\n').map((l) => l.trim()).filter(Boolean)
   const startWaiting = (p: Purpose) => {
     if (p === 'analyze') {
@@ -181,6 +184,7 @@ export default function App() {
   return (
     <div className="shell">
       <Header />
+      <Stepper current={stepNo} />
       {screen === 'entry' && (
         <Entry
           form={form}
