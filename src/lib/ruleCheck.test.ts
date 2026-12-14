@@ -68,7 +68,7 @@ describe('규칙 대조 checkSuggestion', () => {
   it.each(CASES.map((c) => [c.id, c.group, c] as const))('%s (%s)', (_id, _g, c) => {
     const r = run(c)
     if (!c.warn) {
-      expect(r).toEqual({ numbers: [], companies: [], dates: [] })
+      expect(r).toEqual({ numbers: [], companies: [], dates: [], titles: [] })
     } else {
       expect(hasWarning(r)).toBe(true)
       expect(r.numbers).toEqual(c.warn.numbers ?? [])
@@ -95,5 +95,64 @@ describe('규칙 대조 checkSuggestion', () => {
     checkSuggestion(o, s)
     expect(o).toBe(ORIGINAL)
     expect(s).toBe('결제 전환율을 18% 높였습니다.')
+  })
+})
+
+// ---- 보강: 한글 수사 · 직함 · 표지 없는 회사명 (허점 재현 + 오탐 회귀) ----
+interface Case2 {
+  id: string
+  original: string
+  suggestion: string
+  warn?: Partial<RuleResult>
+}
+const ORIG2 = '다온커머스에서 서비스 기획자로 근무하며 팀원 5명과 협업했고 Java와 Redis, Spring Boot를 사용했습니다. A사 프로젝트도 맡았습니다.'
+const CASES2: Case2[] = [
+  // 한글 수사
+  { id: 'K01', original: ORIG2, suggestion: '팀원 다섯 명과 협업했습니다.' },
+  { id: 'K02', original: ORIG2, suggestion: '팀원 일곱 명과 협업했습니다.', warn: { numbers: ['7명'] } },
+  { id: 'K03', original: ORIG2, suggestion: '프로젝트를 세 번 출시했습니다.', warn: { numbers: ['3번'] } },
+  { id: 'K04', original: '서비스 기획자로 3년 근무했습니다.', suggestion: '서비스 기획자로 삼 년 근무했습니다.' },
+  { id: 'K05', original: '서비스 기획자로 근무했습니다.', suggestion: '서비스 기획자로 십 년 근무했습니다.', warn: { numbers: ['10년'] } },
+  { id: 'K06', original: '인터뷰를 6건 진행했습니다.', suggestion: '인터뷰를 여섯 건 진행했습니다.' },
+  // 직함
+  { id: 'T01', original: ORIG2, suggestion: '다온커머스에서 서비스 기획팀장으로 근무했습니다.', warn: { titles: ['팀장'] } },
+  { id: 'T02', original: ORIG2, suggestion: '다온커머스에서 CTO 직속으로 근무했습니다.', warn: { titles: ['CTO'] } },
+  { id: 'T03', original: ORIG2, suggestion: '다온커머스에서 수석 기획자로 근무했습니다.', warn: { titles: ['수석'] } },
+  { id: 'T04', original: '팀장으로 5명을 이끌었습니다.', suggestion: '팀장으로 5명을 이끌며 일정을 조율했습니다.' },
+  // 표지 없는 회사명
+  { id: 'P01', original: ORIG2, suggestion: '네이버에서 서비스 기획자로 근무했습니다.', warn: { companies: ['네이버'] } },
+  { id: 'P02', original: ORIG2, suggestion: 'Google에서 프로젝트를 맡았습니다.', warn: { companies: ['Google'] } },
+  { id: 'P03', original: 'Acme에서 일했습니다.', suggestion: 'Globex에서 일했습니다.', warn: { companies: ['Globex'] } },
+  { id: 'P04', original: ORIG2, suggestion: 'B사 프로젝트를 맡았습니다.', warn: { companies: ['B사'] } },
+  { id: 'P05', original: ORIG2, suggestion: '새싹컴퍼니에서 협업했습니다.', warn: { companies: ['새싹컴퍼니'] } },
+  { id: 'P06', original: ORIG2, suggestion: '카카오 출신 개발자와 협업했습니다.', warn: { companies: ['카카오'] } },
+  // 오탐 회귀: 정상 문장
+  { id: 'R01', original: ORIG2, suggestion: 'Java와 Redis, Spring Boot를 사용해 서비스를 개발했습니다.' },
+  { id: 'R02', original: ORIG2, suggestion: 'A사 프로젝트를 맡아 UI 개선안을 정리했습니다.' },
+  { id: 'R03', original: ORIG2, suggestion: '이커머스 서비스의 SQL 지표를 점검했습니다.' },
+  { id: 'R04', original: ORIG2, suggestion: '에듀테크 서비스에서 A/B 테스트를 설계했습니다.' },
+  { id: 'R05', original: ORIG2, suggestion: '출시까지 리드한 경험이 있고 대표적인 사례를 정리했습니다.' },
+  { id: 'R06', original: ORIG2, suggestion: '메타데이터를 정리하며 책임감 있게 협업했습니다.' },
+  { id: 'R07', original: ORIG2, suggestion: 'KPI와 API 문서를 정리했습니다.' },
+  { id: 'R08', original: ORIG2, suggestion: '한 번 더 검토하고 한 가지 개선안을 제안했습니다.' },
+  { id: 'R09', original: ORIG2, suggestion: '다온커머스에서 서비스 기획자로 근무하며 팀원 5명과 협업했습니다.' },
+  { id: 'R10', original: ORIG2, suggestion: '이 문장은 숫자와 고유명사가 없습니다.' },
+]
+const run2 = (c: Case2) => checkSuggestion(c.original, c.suggestion, { knownCompanies: KNOWN })
+
+describe('규칙 대조 보강(한글 수사·직함·표지 없는 회사명)', () => {
+  it.each(CASES2.map((c) => [c.id, c] as const))('%s', (_id, c) => {
+    const r = run2(c)
+    expect({ numbers: r.numbers, companies: r.companies, dates: r.dates, titles: r.titles }).toEqual({
+      numbers: c.warn?.numbers ?? [],
+      companies: c.warn?.companies ?? [],
+      dates: c.warn?.dates ?? [],
+      titles: c.warn?.titles ?? [],
+    })
+  })
+
+  it('보강 케이스에서도 미경고 0건·정상 문장 오경고 0건', () => {
+    expect(CASES2.filter((c) => c.warn && !hasWarning(run2(c))).map((c) => c.id)).toEqual([])
+    expect(CASES2.filter((c) => !c.warn && hasWarning(run2(c))).map((c) => c.id)).toEqual([])
   })
 })

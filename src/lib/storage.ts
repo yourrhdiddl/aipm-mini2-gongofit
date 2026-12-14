@@ -88,3 +88,8 @@ export function deleteVersion(id: string, storage: StorageLike | null = getStora
     return false
   }
 }
+
+/** P-04: [오류 체험]으로 실패하는 시도는 체험을 소진하지 않으므로, 오류 체험 중에는 소진 검사를 건너뛴다. */
+export function isTrialBlocked(errorMode: boolean, storage: StorageLike | null = getStorage()): boolean {
+  return !errorMode && readTrial(storage).used
+}

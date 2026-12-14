@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { COPY, EXTRA, EXTRA2 } from '../constants/copy'
+import { COPY, EXTRA, EXTRA2, EXTRA3 } from '../constants/copy'
 import { ErrorToggle } from '../components/ErrorToggle'
 import type { Requirement } from '../types'
 
@@ -36,6 +36,7 @@ export function Check(p: Props) {
   const lacking = p.reqs.filter((r) => r.status === 'lacking').length
   const check = p.reqs.filter((r) => r.status === 'check').length
   const met = p.reqs.filter((r) => r.status === 'met').length
+  const firstGap = p.reqs.find((r) => r.status === 'lacking') ?? p.reqs.find((r) => r.status === 'check')
   const canNext = p.hasHistory && lacking + check > 0
 
   const next = () => {
@@ -53,6 +54,17 @@ export function Check(p: Props) {
           {EXTRA.backHome}
         </button>
       </div>
+
+      {p.hasHistory && p.reqs.length > 0 && (
+        <section className="notice" aria-label={EXTRA3.summaryHead} data-testid="summary3">
+          <h2 style={{ fontSize: 14 }}>{EXTRA3.summaryHead}</h2>
+          <ol style={{ margin: '6px 0 0', paddingLeft: 20 }}>
+            <li>{EXTRA3.summaryCounts(met, lacking, check)}</li>
+            <li>{firstGap ? EXTRA3.summaryFirst(firstGap.text) : EXTRA3.summaryNone}</li>
+            <li>{firstGap ? EXTRA3.summaryNext : EXTRA3.summaryDone}</li>
+          </ol>
+        </section>
+      )}
 
       {p.hasHistory && p.reqs.length > 0 && (
         <div className="summary" aria-label="요약">

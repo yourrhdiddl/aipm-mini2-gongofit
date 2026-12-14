@@ -49,7 +49,7 @@ export function currentText(card: Card, d: Decision): string | null {
 }
 
 export function warningsFor(historyText: string, text: string | null, known: string[]): RuleResult {
-  if (text === null) return { numbers: [], companies: [], dates: [] }
+  if (text === null) return { numbers: [], companies: [], dates: [], titles: [] }
   return checkSuggestion(historyText, text, { knownCompanies: known })
 }
 

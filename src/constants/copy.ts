@@ -165,3 +165,13 @@ export const EXTRA2 = {
   recheckResult: '다시 확인한 결과',
   addReqBtn: '항목 추가',
 } as const
+
+export const EXTRA3 = {
+  warnTitle: '원래 이력에 없는 직함이 들어갔어요. 확인 후 승인해 주세요.',
+  summaryHead: '핵심 3줄',
+  summaryCounts: (met: number, lacking: number, check: number) => `충족 ${met}개 · 부족 ${lacking}개 · 확인 필요 ${check}개예요.`,
+  summaryFirst: (t: string) => `가장 먼저 보완할 항목은 "${t}"예요.`,
+  summaryNone: '가장 먼저 보완할 항목은 없어요.',
+  summaryNext: '아래 [AI 수정안 받기]로 수정안을 받아 승인 전에 하나씩 확인해 주세요.',
+  summaryDone: '모든 항목이 충족이라 수정안 없이 마무리해도 돼요.',
+} as const

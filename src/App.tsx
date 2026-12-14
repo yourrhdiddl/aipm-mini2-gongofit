@@ -11,7 +11,7 @@ import { Check } from './screens/Check'
 import { Review } from './screens/Review'
 import { Final } from './screens/Final'
 import { buildCards, composeFinal, initialDecision, type Decision, type FinalMode } from './lib/review'
-import { deleteVersion, loadVersions, markTrialUsed, readTrial, resetTrial, saveVersion, type LoadResult } from './lib/storage'
+import { deleteVersion, loadVersions, isTrialBlocked, markTrialUsed, resetTrial, saveVersion, type LoadResult } from './lib/storage'
 import { RECHECK_MS } from './constants/timing'
 import type { FormState, Requirement, Scenario } from './types'
 
@@ -190,7 +190,7 @@ export default function App() {
           versions={versions}
           focusReq={focusReq}
           trialBlocked={() => {
-            if (readTrial().used) {
+            if (isTrialBlocked(errorMode)) {
               setOverlay('ov04')
               return true
             }

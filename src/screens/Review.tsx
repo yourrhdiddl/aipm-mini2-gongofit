@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { COPY, EXTRA } from '../constants/copy'
+import { COPY, EXTRA, EXTRA3 } from '../constants/copy'
 import { DisclaimerBanner } from '../components/Banner'
 import { Marked } from '../components/Marked'
 import { hasWarning, type RuleResult } from '../lib/ruleCheck'
@@ -27,6 +27,11 @@ function Warnings({ w }: { w: RuleResult }) {
       {w.companies.length > 0 && (
         <p className="notice notice-err" role="alert">
           <span className="badge badge-err">▲ {EXTRA.warnBadge}</span> {COPY.C42} ({w.companies.join(', ')})
+        </p>
+      )}
+      {w.titles.length > 0 && (
+        <p className="notice notice-err" role="alert">
+          <span className="badge badge-err">▲ {EXTRA.warnBadge}</span> {EXTRA3.warnTitle} ({w.titles.join(', ')})
         </p>
       )}
       {w.dates.length > 0 && (
