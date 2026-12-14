@@ -3,6 +3,19 @@
 Jira Task(`docs/jira-tickets.md`)와 1:1 매핑. 완료하면 `[x]`로 바꾼다. Jira 키(SCRUM-n)는 보드 생성 후 채우며 지금은 [미확인].
 공통 규칙: 문구는 `src/constants/copy.ts` 한 곳에서 import (spec.md 5절 표와 글자 일치), 5대 상태(Normal·Loading·Empty·Error·Active) 구현, 외부 API·백엔드 금지.
 
+**노션 티켓과의 관계**: TASK-01~08은 이 미니프로젝트 2의 프론트엔드 구현용 화면 단위 분해이고, 노션 Sprint 1 Task(SCRUM-3~11, 62·63)는 제품 일정용 작업 단위다. 층이 달라 번호가 1:1로 맞지 않으며 같은 Epic(SCRUM-12~15)·Story(SCRUM-16~21·28)에 속한다. 요약 매핑(상세는 `docs/jira-tickets.md`):
+
+| TASK | 대응 노션 Task |
+|---|---|
+| TASK-01 | T-05 하위 (번호 [미확인]) |
+| TASK-02 | SCRUM-8 |
+| TASK-03 | T-01·T-02 하위 (번호 [미확인]), SCRUM-3 일부 |
+| TASK-04 | SCRUM-4, 5, 6, 7 |
+| TASK-05 | SCRUM-10 |
+| TASK-06 | T-04·T-05 하위 (번호 [미확인]) |
+| TASK-07 | SCRUM-8 일부 |
+| TASK-08 | SCRUM-62·63 대응 여부 [미확인] |
+
 ## TASK-01 [FE] 진입·공고 입력 화면과 체험 제한 구현
 화면 SC-01, OV-04 · 정책 P-04, P-02 · 기능 M1, M4 · Jira: [미확인]
 - [x] Vite + React + TypeScript + vitest 프로젝트 세팅, Pretendard, 색 토큰(60:30:10), 440px 중앙 카드 레이아웃

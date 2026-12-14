@@ -111,3 +111,15 @@ US-01 SCRUM-16(3점), US-02 SCRUM-17(2점), US-03 SCRUM-18(5점), US-06 SCRUM-19
 
 ## 미해결 질문 ([미확정], 노션 Day 11)
 Q1 크롤링 방식 / Q2 승인 상태 보관 / Q3 무료 1회 구분(쿠키/IP) / Q4 6칸 정식 화면 / Q5 부족 강조색 / Q6 평가 정답 작성자
+
+## 화면 ID 표기 (spec·jira와 동일)
+노션 IA(S0~S6)·와이어프레임(A-D01~D-D07) 대신 구현 ID를 쓴다. 매핑표는 `docs/hub.md` 화면 ID 절과 `openspec/changes/mvp-v1-frontend/spec.md` 1절.
+| Story | 화면 ID |
+|---|---|
+| US-01, US-02 | SC-01, SC-02, SC-03, OV-01 |
+| US-03 | SC-03 |
+| US-04 | SC-04, OV-02, OV-03 |
+| US-05 | SC-04 |
+| US-06 | SC-05 |
+| US-07 | SC-01, OV-04 |
+| US-09 | SC-01 |
