@@ -139,7 +139,7 @@ export const SCENARIOS: Scenario[] = [
 /** 규칙 대조의 회사명 사전: 모든 Mock 시나리오의 이력·공고 회사명 */
 export const KNOWN_COMPANIES = ['다온커머스', '한결테크', '가온소프트', '비트로드', '하늬디자인', '라온스튜디오', '루미디자인']
 
-/** 예시가 아닌 임의 입력은 시나리오 1로 연결한다 [가안] */
+/** 예시가 아닌 임의 입력은 시나리오 1로 연결한다 */
 export function matchScenario(url: string, body: string): Scenario {
   const u = url.trim()
   const b = body.trim()

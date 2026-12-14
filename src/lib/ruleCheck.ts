@@ -9,7 +9,7 @@ export interface RuleResult {
 }
 
 export interface RuleOptions {
-  /** 회사명 사전. 이력에 없으면 공고 회사명이어도 경고한다 [가안] */
+  /** 회사명 사전. 이력에 없으면 공고 회사명이어도 경고한다 */
   knownCompanies?: string[]
 }
 

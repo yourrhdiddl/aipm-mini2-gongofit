@@ -5,7 +5,7 @@
 
 export const COPY = {
   // 헤더 / SC-01
-  C01: '공고핏 [가안]',
+  C01: '공고핏',
   C02: '내 지원',
   C03: '+ 새 지원 시작',
   C04: '예시 채우기',
@@ -82,10 +82,9 @@ export const COPY = {
   },
 } as const
 
-// ---- 아래는 spec.md 5절 표에 없는 보조 문구 [가안]. 화면 동작에 꼭 필요한 최소한만 둔다. ----
+// ---- 아래는 spec.md 5절 표에 없는 보조 문구. 화면 동작에 꼭 필요한 최소한만 둔다. ----
 export const EXTRA = {
-  draftTag: '[가안]',
-  // spec.md 6절 [가안 문구]
+  // spec.md 6절
   demoNote: '데모 버전이라 외부 AI 호출 없이 예시 결과로 동작해요',
   // SC-01 입력 라벨
   urlLabel: '공고 주소(URL)',
