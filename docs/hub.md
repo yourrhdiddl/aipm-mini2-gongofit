@@ -4,7 +4,7 @@
 |---|---|
 | Vercel 라이브 URL | `https://aipm-mini2-gongofit.vercel.app` |
 | GitHub | https://github.com/yourrhdiddl/aipm-mini2-gongofit |
-| Jira 보드 | [미확인: 사용자 입력 필요] |
+| Jira 보드 | https://yourrhdiddl.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog |
 
 서비스명 Verity. 레포 이름(aipm-mini2-gongofit)과 Vercel 주소는 초기 임시 이름 기준이다. 모든 문서는 하늘 님 검토 전 초안.
 **검증 근거의 한계**: 실제 인터뷰는 P1 1명뿐입니다. P2~P10과 UT 참여자 3명은 가상(AI 작성)이며, 가상 데이터의 시간·금액은 근거로 쓰지 않았습니다. Day 8은 1인 시연 점검, Day 9는 가상 UT 3명으로 둘 다 실사용자 증거가 아닙니다.

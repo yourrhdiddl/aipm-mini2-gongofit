@@ -2,7 +2,7 @@
 
 계층: Epic(1~2개) → Story(사용자 가치) → Task(5~8개). 모든 티켓에 4요소(제목·AC·연결 근거 화면ID/정책 조항·상태)를 둔다.
 SCRUM 번호는 노션에 있는 것만 그대로 쓰고 없는 것은 [미확인]. 상태는 이 문서 작성 시점의 계획 상태이며 실제 Jira 보드 상태는 [미확인: 사용자 확인 필요].
-Jira 보드 링크: [미확인: 사용자 입력 필요]
+Jira 보드 링크: https://yourrhdiddl.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog
 
 ## Epic (이번 미니프로젝트 2 = Release v1.0, 2개로 묶고 노션 EP 번호 유지)
 강의는 Epic 1~2개를 요구하고 노션은 EP-1~EP-4 4개다 (decision-log A1). EP 번호와 SCRUM 번호는 노션 그대로 두고 2개 묶음으로 표기한다.
