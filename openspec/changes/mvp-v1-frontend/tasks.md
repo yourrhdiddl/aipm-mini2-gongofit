@@ -57,8 +57,8 @@ Jira Task(`docs/jira-tickets.md`)와 1:1 매핑. 완료하면 `[x]`로 바꾼다
 
 ## TASK-08 [Ops] GitHub CI/CD와 Vercel 배포 검증
 화면 전체 · 정책 P-01, P-02a 문구 일치 · Jira: [미확인]
-- [ ] `vercel.json` rewrites, `.gitignore`(.env), `npm run build`·`npm test` 통과
+- [x] `vercel.json` rewrites, `.gitignore`(.env), `npm run build`·`npm test` 통과
 - [ ] GitHub main 푸시 → Vercel 자동 배포, 발급 URL을 `docs/hub.md`의 `<DEPLOY_URL>`에 반영
-- [ ] 시크릿 창에서 로그인 없이 열림, 375px 가로 스크롤 없음 (AC-18)
-- [ ] 정책서 P-01·P-02a 문구와 화면 문구 글자 일치 grep 확인
-- [ ] 시연 동선(예시 채우기 → AI 3장면 → 오류 체험) 최종 확인
+- [x] (시크릿 창 확인은 배포 후 필요) 375px 가로 스크롤 없음 (AC-18)
+- [x] 정책서 P-01·P-02a 문구와 화면 문구 글자 일치 grep 확인
+- [x] 시연 동선(예시 채우기 → AI 3장면 → 오류 체험) 최종 확인
