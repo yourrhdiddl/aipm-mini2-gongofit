@@ -159,3 +159,10 @@ export const EXTRA = {
 } as const
 
 export type CopyKey = keyof typeof COPY
+
+export const EXTRA2 = {
+  customTag: '직접 추가',
+  recheckDefault: '다시 확인했지만 이력에서 분명한 근거를 찾지 못했어요. 이력을 직접 확인해 주세요.',
+  recheckResult: '다시 확인한 결과',
+  addReqBtn: '항목 추가',
+} as const

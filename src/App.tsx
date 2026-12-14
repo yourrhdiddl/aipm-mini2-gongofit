@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { COPY, EXTRA } from './constants/copy'
+import { COPY, EXTRA, EXTRA2 } from './constants/copy'
 import { TOAST_MS } from './constants/timing'
-import { SCENARIOS } from './data/scenarios'
+import { SCENARIOS, matchScenario } from './data/scenarios'
 import { Header } from './components/Header'
 import { Overlay } from './components/Overlay'
 import { ToastRegion, type ToastItem } from './components/Toast'
 import { Entry, type FocusField } from './screens/Entry'
 import { Wait, type Purpose } from './screens/Wait'
-import { deleteVersion, loadVersions, readTrial, resetTrial, type LoadResult } from './lib/storage'
-import type { FormState } from './types'
+import { Check } from './screens/Check'
+import { deleteVersion, loadVersions, markTrialUsed, readTrial, resetTrial, type LoadResult } from './lib/storage'
+import { RECHECK_MS } from './constants/timing'
+import type { FormState, Requirement, Scenario } from './types'
 
 type Screen = 'entry' | 'wait' | 'check' | 'review' | 'final'
 type OverlayId = null | 'ov01' | 'ov02' | 'ov03' | 'ov04'
@@ -18,6 +20,10 @@ const EMPTY_FORM: FormState = { url: '', body: '', history: '' }
 export default function App() {
   const [screen, setScreen] = useState<Screen>('entry')
   const [purpose, setPurpose] = useState<Purpose>('analyze')
+  const [scenario, setScenario] = useState<Scenario>(SCENARIOS[0])
+  const [reqs, setReqs] = useState<Requirement[]>([])
+  const [rechecking, setRechecking] = useState<Record<string, boolean>>({})
+  const [rechecked, setRechecked] = useState<Record<string, string>>({})
   const slowToast = useRef<number | null>(null)
   const [overlay, setOverlay] = useState<OverlayId>(null)
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
@@ -44,7 +50,15 @@ export default function App() {
     if (id !== null) setToasts((t) => t.filter((x) => x.id !== id))
     slowToast.current = null
   }
+  const historyLines = form.history.split('\n').map((l) => l.trim()).filter(Boolean)
   const startWaiting = (p: Purpose) => {
+    if (p === 'analyze') {
+      const sc = matchScenario(form.url, form.body)
+      setScenario(sc)
+      setReqs(sc.requirements.map((r) => ({ ...r })))
+      setRechecking({})
+      setRechecked({})
+    }
     setPurpose(p)
     setScreen('wait')
   }
@@ -61,7 +75,15 @@ export default function App() {
   }
   const finishWait = () => {
     if (errorMode) return failWait()
+    if (purpose === 'analyze') markTrialUsed() // P-04: SC-03 결과 도달 시 체험 소진
     setScreen(purpose === 'analyze' ? 'check' : 'review')
+  }
+  const recheck = (id: string) => {
+    setRechecking((m) => ({ ...m, [id]: true }))
+    setTimeout(() => {
+      setRechecking((m) => ({ ...m, [id]: false }))
+      setRechecked((m) => ({ ...m, [id]: scenario.recheck[id] ?? EXTRA2.recheckDefault }))
+    }, RECHECK_MS)
   }
   const focus = (field: FocusField) => setFocusReq({ field, n: ++focusN.current })
 
@@ -119,7 +141,32 @@ export default function App() {
           onSlowEnd={clearSlow}
         />
       )}
-      {(screen === 'check' || screen === 'review' || screen === 'final') && <main className="screen">{screen} (다음 TASK)</main>}
+      {screen === 'check' && (
+        <Check
+          reqs={reqs}
+          hasHistory={historyLines.length > 0}
+          rechecking={rechecking}
+          rechecked={rechecked}
+          errorMode={errorMode}
+          setErrorMode={setErrorMode}
+          onRecheck={recheck}
+          onEdit={(id, text) => setReqs((rs) => rs.map((r) => (r.id === id ? { ...r, text } : r)))}
+          onDelete={(id) => setReqs((rs) => rs.filter((r) => r.id !== id))}
+          onAdd={(text) =>
+            setReqs((rs) => [
+              ...rs,
+              { id: 'c' + Date.now(), text, sourceLine: 0, status: 'check', confidence: 'low', custom: true },
+            ])
+          }
+          onNext={() => startWaiting('suggest')}
+          onHome={() => setScreen('entry')}
+          onGoHistory={() => {
+            setScreen('entry')
+            focus('history')
+          }}
+        />
+      )}
+      {(screen === 'review' || screen === 'final') && <main className="screen">{screen} (다음 TASK)</main>}
 
       {overlay === 'ov04' && (
         <Overlay titleId="ov04-t" onClose={() => setOverlay(null)}>
