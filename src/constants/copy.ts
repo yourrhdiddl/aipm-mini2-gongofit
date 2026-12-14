@@ -189,7 +189,7 @@ export const EXTRA4 = {
   resumeSentences: (n: number) => `문장 ${n}개`,
   resumeOpen: '이력 입력 열기',
   resumeClose: '이력 입력 접기',
-  startNote: '예시 결과는 약 2.5초 만에 만들어져요. 실제 AI 호출은 없어요.',
+  startNote: 'AI(Gemini)가 공고와 이력을 비교해요. 보통 몇 초 걸려요.',
   recentTitle: '최근 분석한 공고',
   fitRate: (met: number, total: number) => `충족 ${met}/${total} · ${total ? Math.round((met / total) * 100) : 0}%`,
   progressLabel: '진행률',
