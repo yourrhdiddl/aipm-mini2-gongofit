@@ -9,8 +9,9 @@ import { Entry, type FocusField } from './screens/Entry'
 import { Wait, type Purpose } from './screens/Wait'
 import { Check } from './screens/Check'
 import { Review } from './screens/Review'
-import { buildCards, initialDecision, type Decision, type FinalMode } from './lib/review'
-import { deleteVersion, loadVersions, markTrialUsed, readTrial, resetTrial, type LoadResult } from './lib/storage'
+import { Final } from './screens/Final'
+import { buildCards, composeFinal, initialDecision, type Decision, type FinalMode } from './lib/review'
+import { deleteVersion, loadVersions, markTrialUsed, readTrial, resetTrial, saveVersion, type LoadResult } from './lib/storage'
 import { RECHECK_MS } from './constants/timing'
 import type { FormState, Requirement, Scenario } from './types'
 
@@ -57,6 +58,48 @@ export default function App() {
     slowToast.current = null
   }
   const cards = useMemo(() => buildCards(reqs, scenario), [reqs, scenario])
+  const finalSentences = useMemo(
+    () => composeFinal(form.history.split('\n').map((l) => l.trim()).filter(Boolean), cards, decisions, finalMode, form.history, KNOWN_COMPANIES),
+    [form.history, cards, decisions, finalMode],
+  )
+  const copyFinal = async () => {
+    const text = finalSentences.map((x) => x.final).join('\n')
+    let ok = false
+    try {
+      await navigator.clipboard.writeText(text)
+      ok = true
+    } catch {
+      try {
+        const ta = document.createElement('textarea')
+        ta.value = text
+        document.body.appendChild(ta)
+        ta.select()
+        ok = document.execCommand('copy')
+        ta.remove()
+      } catch {
+        ok = false
+      }
+    }
+    if (ok) toast(COPY.C56)
+  }
+  const saveFinal = (applyTo: string): boolean => {
+    const ok = saveVersion({
+      id: 'v-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      applyTo,
+      jobTitle: scenario.jobTitle,
+      savedAt: new Date().toISOString(),
+      sentences: finalSentences,
+    })
+    if (!ok) return false
+    setVersions(loadVersions())
+    toast(COPY.C50)
+    setForm(EMPTY_FORM)
+    setReqs([])
+    setDecisions({})
+    setScreen('entry')
+    focus('saved')
+    return true
+  }
   const historyLines = form.history.split('\n').map((l) => l.trim()).filter(Boolean)
   const startWaiting = (p: Purpose) => {
     if (p === 'analyze') {
@@ -126,6 +169,7 @@ export default function App() {
 
   useEffect(() => {
     if (screen === 'entry') window.scrollTo?.(0, 0)
+    else setFocusReq(null)
   }, [screen])
 
   const fillSample = () => {
@@ -218,7 +262,15 @@ export default function App() {
           onBack={() => setScreen('check')}
         />
       )}
-      {screen === 'final' && <main className="screen" data-mode={finalMode}>{screen} (다음 TASK)</main>}
+      {screen === 'final' && (
+        <Final
+          sentences={finalSentences}
+          originalMode={finalMode === 'original'}
+          onSave={saveFinal}
+          onCopy={copyFinal}
+          onBack={() => setScreen(finalMode === 'original' ? 'check' : 'review')}
+        />
+      )}
 
       {overlay === 'ov04' && (
         <Overlay titleId="ov04-t" onClose={() => setOverlay(null)}>
@@ -243,7 +295,7 @@ export default function App() {
           </div>
         </Overlay>
       )}
-      <ToastRegion toasts={toasts} />
+      <ToastRegion toasts={toasts} lifted={screen === 'final'} />
     </div>
   )
 }

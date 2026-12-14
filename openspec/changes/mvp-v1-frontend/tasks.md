@@ -43,10 +43,10 @@ Jira Task(`docs/jira-tickets.md`)와 1:1 매핑. 완료하면 `[x]`로 바꾼다
 
 ## TASK-06 [FE] 최종본·지원처별 버전 저장 화면 구현
 화면 SC-05 · 정책 P-02, P-02a · 기능 M5 · Jira: [미확인]
-- [ ] 최종본 구성(승인분 + 원문), 하단 고정 면책(C-40), 복사(C-56)
-- [ ] 지원처 이름 입력, [이 버전 저장](C-55), localStorage `gongofit.versions.v1` 저장, 토스트 C-50, 빈 이름 C-54 (AC-13)
-- [ ] 저장된 지원 목록(SC-01), 삭제 확인 C-52, 안내 C-51 (AC-14, AC-17)
-- [ ] Empty(원래 문장 모드), Error(C-53), Active
+- [x] 최종본 구성(승인분 + 원문), 하단 고정 면책(C-40), 복사(C-56)
+- [x] 지원처 이름 입력, [이 버전 저장](C-55), localStorage `gongofit.versions.v1` 저장, 토스트 C-50, 빈 이름 C-54 (AC-13)
+- [x] 저장된 지원 목록(SC-01), 삭제 확인 C-52, 안내 C-51 (AC-14, AC-17)
+- [x] Empty(원래 문장 모드), Error(C-53), Active
 
 ## TASK-07 [FE] 오류 Fallback 오버레이 구현
 화면 OV-01, OV-02 (OV-03 공용 컴포넌트) · 정책 P-01 · 기능 AI 3장면(오류) · Jira: [미확인]
