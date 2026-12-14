@@ -37,9 +37,9 @@ Jira Task(`docs/jira-tickets.md`)와 1:1 매핑. 완료하면 `[x]`로 바꾼다
 
 ## TASK-05 [FE] 규칙 대조 함수와 단위 테스트 구현
 화면 SC-04 · 정책 P-01(AI 오답) · 사용자 스토리 US-05 · Jira: [미확인]
-- [ ] `src/lib/ruleCheck.ts` 순수 함수 `checkSuggestion` (숫자·날짜·회사명, spec 7절)
-- [ ] `src/lib/ruleCheck.test.ts` 20~30건 (정상 10 / 숫자 5 / 날짜 5 / 회사명 5 / 형식 변형 3~5)
-- [ ] 경고되어야 하는 케이스 미경고 0건으로 `npm test` 통과 (AC-10)
+- [x] `src/lib/ruleCheck.ts` 순수 함수 `checkSuggestion` (숫자·날짜·회사명, spec 7절)
+- [x] `src/lib/ruleCheck.test.ts` 20~30건 (정상 10 / 숫자 5 / 날짜 5 / 회사명 5 / 형식 변형 3~5)
+- [x] 경고되어야 하는 케이스 미경고 0건으로 `npm test` 통과 (AC-10)
 
 ## TASK-06 [FE] 최종본·지원처별 버전 저장 화면 구현
 화면 SC-05 · 정책 P-02, P-02a · 기능 M5 · Jira: [미확인]
