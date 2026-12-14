@@ -6,16 +6,19 @@ import { Header } from './components/Header'
 import { Overlay } from './components/Overlay'
 import { ToastRegion, type ToastItem } from './components/Toast'
 import { Entry, type FocusField } from './screens/Entry'
+import { Wait, type Purpose } from './screens/Wait'
 import { deleteVersion, loadVersions, readTrial, resetTrial, type LoadResult } from './lib/storage'
 import type { FormState } from './types'
 
-type Screen = 'entry' | 'wait'
-type OverlayId = null | 'ov04'
+type Screen = 'entry' | 'wait' | 'check' | 'review' | 'final'
+type OverlayId = null | 'ov01' | 'ov02' | 'ov03' | 'ov04'
 
 const EMPTY_FORM: FormState = { url: '', body: '', history: '' }
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('entry')
+  const [purpose, setPurpose] = useState<Purpose>('analyze')
+  const slowToast = useRef<number | null>(null)
   const [overlay, setOverlay] = useState<OverlayId>(null)
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [errorMode, setErrorMode] = useState(false)
@@ -31,6 +34,35 @@ export default function App() {
     setToasts((t) => [...t, { id, text }])
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), TOAST_MS)
   }, [])
+  const showSlow = () => {
+    const id = ++toastId.current
+    slowToast.current = id
+    setToasts((t) => [...t, { id, text: COPY.C30 }])
+  }
+  const clearSlow = () => {
+    const id = slowToast.current
+    if (id !== null) setToasts((t) => t.filter((x) => x.id !== id))
+    slowToast.current = null
+  }
+  const startWaiting = (p: Purpose) => {
+    setPurpose(p)
+    setScreen('wait')
+  }
+  // [오류 체험]은 한 번 재현한 뒤 꺼진다 (재시도로 정상 흐름을 이어 시연하기 위해)
+  const failWait = () => {
+    setErrorMode(false)
+    if (purpose === 'analyze') {
+      setScreen('entry')
+      setOverlay('ov01')
+    } else {
+      setScreen('check')
+      setOverlay('ov02')
+    }
+  }
+  const finishWait = () => {
+    if (errorMode) return failWait()
+    setScreen(purpose === 'analyze' ? 'check' : 'review')
+  }
   const focus = (field: FocusField) => setFocusReq({ field, n: ++focusN.current })
 
   useEffect(() => {
@@ -61,7 +93,7 @@ export default function App() {
             }
             return false
           }}
-          onStart={() => setScreen('wait')}
+          onStart={() => startWaiting('analyze')}
           onSample={fillSample}
           onNew={() => {
             setForm(EMPTY_FORM)
@@ -77,7 +109,17 @@ export default function App() {
           }}
         />
       )}
-      {screen === 'wait' && <main className="screen">대기 화면 (TASK-02)</main>}
+      {screen === 'wait' && (
+        <Wait
+          purpose={purpose}
+          onDone={finishWait}
+          onTimeout={failWait}
+          onCancel={() => setScreen(purpose === 'analyze' ? 'entry' : 'check')}
+          onSlow={showSlow}
+          onSlowEnd={clearSlow}
+        />
+      )}
+      {(screen === 'check' || screen === 'review' || screen === 'final') && <main className="screen">{screen} (다음 TASK)</main>}
 
       {overlay === 'ov04' && (
         <Overlay titleId="ov04-t" onClose={() => setOverlay(null)}>
