@@ -46,7 +46,7 @@ export function Final({ sentences, originalMode, onSave, onCopy, onBack }: Props
 
   return (
     <>
-      <main className="screen" aria-labelledby="final-title">
+      <main className="screen screen-final" aria-labelledby="final-title">
         <div className="title-row">
           <h1 id="final-title">{EXTRA.finalTitle}</h1>
           <button type="button" className="btn btn-sm" disabled={busy} onClick={onBack}>
@@ -54,6 +54,7 @@ export function Final({ sentences, originalMode, onSave, onCopy, onBack }: Props
           </button>
         </div>
 
+        <div className="col-main">
         {(originalMode || !changed) && <p className="notice notice-warn">{COPY.C45.text}</p>}
 
         <ul className="final-list" aria-label={EXTRA.finalTitle}>
@@ -66,7 +67,9 @@ export function Final({ sentences, originalMode, onSave, onCopy, onBack }: Props
             </li>
           ))}
         </ul>
+        </div>
 
+        <aside className="side-panel" aria-label={EXTRA.applyToLabel}>
         <div className="field">
           <label htmlFor="apply-to">{EXTRA.applyToLabel}</label>
           <input
@@ -104,6 +107,7 @@ export function Final({ sentences, originalMode, onSave, onCopy, onBack }: Props
             {EXTRA.copyBtn}
           </button>
         </div>
+        </aside>
       </main>
       <DisclaimerBanner position="bottom" />
     </>

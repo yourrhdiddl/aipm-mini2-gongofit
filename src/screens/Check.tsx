@@ -47,14 +47,14 @@ export function Check(p: Props) {
   }
 
   return (
-    <main className="screen" aria-labelledby="check-title">
+    <main className="screen screen-check" aria-labelledby="check-title">
       <div className="title-row">
         <h1 id="check-title">{EXTRA.reqSectionTitle}</h1>
         <button type="button" className="btn btn-sm" disabled={busy} onClick={p.onHome}>
           {EXTRA.backHome}
         </button>
       </div>
-
+      <aside className="side-panel" aria-label={EXTRA3.summaryHead}>
       {p.hasHistory && p.reqs.length > 0 && (
         <section className="notice" aria-label={EXTRA3.summaryHead} data-testid="summary3">
           <h2 style={{ fontSize: 14 }}>{EXTRA3.summaryHead}</h2>
@@ -74,6 +74,14 @@ export function Check(p: Props) {
         </div>
       )}
 
+      <ErrorToggle checked={p.errorMode} onChange={p.setErrorMode} disabled={busy} />
+
+      <button type="button" className="btn btn-primary btn-block cta" disabled={!canNext || busy} aria-busy={busy} onClick={next}>
+        {COPY.C36}
+      </button>
+      </aside>
+
+      <div className="col-main">
       {!p.hasHistory && (
         <div className="notice notice-warn">
           <p>{COPY.C31.text}</p>
@@ -213,12 +221,7 @@ export function Check(p: Props) {
       )}
 
       {p.hasHistory && p.reqs.length > 0 && lacking + check === 0 && <p className="notice notice-ok">{EXTRA.noGapNote}</p>}
-
-      <ErrorToggle checked={p.errorMode} onChange={p.setErrorMode} disabled={busy} />
-
-      <button type="button" className="btn btn-primary btn-block" disabled={!canNext || busy} aria-busy={busy} onClick={next}>
-        {COPY.C36}
-      </button>
+      </div>
     </main>
   )
 }

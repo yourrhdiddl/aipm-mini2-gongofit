@@ -68,13 +68,12 @@ function ReviewCard({ card, d, p }: { card: Card; d: Decision; p: Props }) {
           {d.edited !== null && <span className="badge badge-line">{EXTRA.editedTag}</span>}
         </div>
 
-        {showOrig && (
-          <p className="notice" aria-label={EXTRA.originalSentence}>
+        <div className="compare">
+          <p className={'notice orig-block' + (showOrig ? ' is-open' : '')} aria-label={EXTRA.originalSentence}>
             <strong>{EXTRA.originalSentence}</strong>
             <br />
             <span className="sentence">{card.original}</span>
           </p>
-        )}
 
         <fieldset className="sug-list">
           <legend className="hint">{d.selected === null && d.edited === null ? EXTRA.selectSuggestionHint : ''}</legend>
@@ -100,6 +99,7 @@ function ReviewCard({ card, d, p }: { card: Card; d: Decision; p: Props }) {
             )
           })}
         </fieldset>
+        </div>
 
         {d.edited !== null && (
           <div className="sug" data-selected="true" style={{ cursor: 'default' }}>
@@ -187,7 +187,7 @@ export function Review(p: Props) {
   return (
     <>
       <DisclaimerBanner />
-      <main className="screen" aria-labelledby="review-title">
+      <main className="screen screen-review" aria-labelledby="review-title">
         <div className="title-row">
           <h1 id="review-title">{EXTRA.reviewTitle}</h1>
           <button type="button" className="btn btn-sm" onClick={p.onBack}>

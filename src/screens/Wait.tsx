@@ -61,7 +61,7 @@ export function Wait({ purpose, onDone, onTimeout, onCancel, onSlow, onSlowEnd, 
   return (
     <>
       {purpose === 'suggest' && <DisclaimerBanner />}
-      <main className="screen" aria-busy="true" aria-labelledby="wait-title">
+      <main className="screen screen-wait" aria-busy="true" aria-labelledby="wait-title">
         <h1 id="wait-title">{title}</h1>
         <div className="progress" role="progressbar" aria-label={EXTRA4.progressLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(((step + 1) / STEPS.length) * 100)}>
           <span style={{ width: (((step + 1) / STEPS.length) * 100) + '%' }} />

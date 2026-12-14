@@ -89,7 +89,7 @@ export function Entry(p: Props) {
   }
 
   return (
-    <main className="screen" aria-labelledby="entry-title">
+    <main className="screen screen-entry" aria-labelledby="entry-title">
       <div className="title-row">
         <h1 id="entry-title">{COPY.C02}</h1>
         <button type="button" className="btn btn-primary" disabled={busy} onClick={() => { setNotice(null); setUrlError(false); p.onNew() }}>
@@ -97,6 +97,7 @@ export function Entry(p: Props) {
         </button>
       </div>
 
+      <div className="pane pane-posting">
       <div className="field">
         <label htmlFor="f-url">{EXTRA.urlLabel}</label>
         <div className="input-wrap">
@@ -135,8 +136,9 @@ export function Entry(p: Props) {
         <textarea id="f-body" ref={bodyRef} className="textarea" rows={4} value={form.body} disabled={busy} onChange={(e) => set('body', e.target.value)} />
         <span className="hint">{EXTRA.bodyHint}</span>
       </div>
+      </div>
 
-      <section className="card card-resume" aria-labelledby="resume-title">
+      <section className="card card-resume pane-resume" aria-labelledby="resume-title">
         <div className="file-chip">
           <span className="file-icon" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 2h7l3 3v11H4z" /><path d="M7 9h5M7 12h5" /></svg>
@@ -168,7 +170,7 @@ export function Entry(p: Props) {
         </p>
       )}
 
-      <div className="btn-row">
+      <div className="btn-row actions-row">
         <button type="button" className="btn" disabled={busy} onClick={p.onSample}>
           {COPY.C04}
         </button>
@@ -181,7 +183,7 @@ export function Entry(p: Props) {
 
       <ErrorToggle checked={p.errorMode} onChange={p.setErrorMode} disabled={busy} />
 
-      <section ref={savedRef} aria-labelledby="saved-title" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <section ref={savedRef} className="section saved-section" aria-labelledby="saved-title">
         <h2 id="saved-title">{EXTRA4.recentTitle}</h2>
         <SavedList result={p.versions} onDelete={p.onDeleteVersion} />
       </section>
