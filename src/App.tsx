@@ -282,6 +282,54 @@ export default function App() {
           </div>
         </Overlay>
       )}
+      {overlay === 'ov01' && (
+        <Overlay titleId="ov01-t" onClose={() => setOverlay(null)}>
+          <h2 id="ov01-t">{COPY.C60.title}</h2>
+          <p>{COPY.C60.body}</p>
+          <div className="btn-row">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setOverlay(null)
+                startWaiting('analyze')
+              }}
+            >
+              {COPY.C60.retry}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setOverlay(null)
+                focus('body')
+              }}
+            >
+              {COPY.C60.manual}
+            </button>
+          </div>
+        </Overlay>
+      )}
+      {overlay === 'ov02' && (
+        <Overlay titleId="ov02-t" onClose={() => setOverlay(null)}>
+          <h2 id="ov02-t">{COPY.C61.title}</h2>
+          <div className="btn-row">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setOverlay(null)
+                startWaiting('suggest')
+              }}
+            >
+              {COPY.C61.retry}
+            </button>
+            <button type="button" className="btn" onClick={() => goFinal('original')}>
+              {COPY.C61.saveOriginal}
+            </button>
+          </div>
+        </Overlay>
+      )}
       {overlay === 'ov03' && (
         <Overlay titleId="ov03-t" onClose={() => setOverlay(null)}>
           <h2 id="ov03-t">{COPY.C62.title(pendingN)}</h2>
