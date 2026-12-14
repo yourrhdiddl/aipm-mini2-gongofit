@@ -17,7 +17,10 @@ interface Props {
   /** 체험을 이미 썼으면 true (OV-04를 App이 띄운다) */
   trialBlocked: () => boolean
   onStart: () => void
-  onSample: () => void
+  onSample: (index?: number) => void
+  /** 마지막으로 채운 예시 번호(없으면 -1)와 예시 이름 목록 */
+  sampleIdx: number
+  sampleLabels: string[]
   onNew: () => void
   onDeleteVersion: (id: string) => void
   onResetTrial: () => void
@@ -171,7 +174,23 @@ export function Entry(p: Props) {
       )}
 
       <div className="btn-row actions-row">
-        <button type="button" className="btn" disabled={busy} onClick={p.onSample}>
+        <select
+          className="sample-select"
+          aria-label={EXTRA4.pickSample}
+          disabled={busy}
+          value={p.sampleIdx >= 0 ? String(p.sampleIdx) : ''}
+          onChange={(e) => e.target.value !== '' && p.onSample(Number(e.target.value))}
+        >
+          <option value="" disabled>
+            {EXTRA4.pickSample}
+          </option>
+          {p.sampleLabels.map((l, i) => (
+            <option key={l} value={i}>
+              {i + 1}. {l}
+            </option>
+          ))}
+        </select>
+        <button type="button" className="btn" disabled={busy} onClick={() => p.onSample()}>
           {COPY.C04}
         </button>
         <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={start}>

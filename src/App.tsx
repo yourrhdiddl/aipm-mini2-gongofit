@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { COPY, EXTRA, EXTRA2 } from './constants/copy'
 import { TOAST_MS } from './constants/timing'
 import { KNOWN_COMPANIES, SCENARIOS, matchScenario } from './data/scenarios'
+import { PRESETS } from './data/presets'
 import { Header } from './components/Header'
 import { Overlay } from './components/Overlay'
 import { ToastRegion, type ToastItem } from './components/Toast'
@@ -39,7 +40,7 @@ export default function App() {
   const [overlay, setOverlay] = useState<OverlayId>(null)
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [errorMode, setErrorMode] = useState(false)
-  const [sampleIdx, setSampleIdx] = useState(0)
+  const [sampleIdx, setSampleIdx] = useState(-1)
   const [versions, setVersions] = useState<LoadResult>(() => loadVersions())
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [focusReq, setFocusReq] = useState<{ field: FocusField; n: number } | null>(null)
@@ -192,10 +193,12 @@ export default function App() {
     else setFocusReq(null)
   }, [screen])
 
-  const fillSample = () => {
-    const s = SCENARIOS[sampleIdx % SCENARIOS.length]
-    setForm({ url: s.url, body: s.postingLines.join('\n'), history: s.historyLines.join('\n') })
-    setSampleIdx((i) => (i + 1) % SCENARIOS.length)
+  // 번호를 주면 그 예시, 없으면 다음 예시(10종 순환)
+  const fillSample = (index?: number) => {
+    const i = index ?? (sampleIdx + 1) % PRESETS.length
+    const s = PRESETS[i]
+    setForm({ url: s.url, body: s.posting.join('\n'), history: s.history.join('\n') })
+    setSampleIdx(i)
   }
 
   return (
@@ -219,6 +222,8 @@ export default function App() {
           }}
           onStart={() => startWaiting('analyze')}
           onSample={fillSample}
+          sampleIdx={sampleIdx}
+          sampleLabels={PRESETS.map((p) => p.label)}
           onNew={() => {
             setForm(EMPTY_FORM)
             focus('url')

@@ -308,3 +308,15 @@ u.chg, .chg {
   .pane-posting > .field:last-child { flex: 1; }
   .pane-posting > .field:last-child .textarea { flex: 1; min-height: 220px; }
 }
+
+.sample-select {
+  flex: 1 1 200px;
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.sample-select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
