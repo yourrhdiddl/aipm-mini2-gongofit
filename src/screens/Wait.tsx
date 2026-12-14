@@ -13,19 +13,28 @@ interface Props {
   onCancel: () => void
   onSlow: () => void
   onSlowEnd: () => void
+  /** 실제 AI 호출. 있으면 끝날 때까지 기다리고(60초 초과 시 실패), 없으면 Mock 타이머로 진행한다 */
+  task?: Promise<void>
 }
 
 const STEPS = [COPY.C22, COPY.C23, COPY.C24]
 
-export function Wait({ purpose, onDone, onTimeout, onCancel, onSlow, onSlowEnd }: Props) {
+export function Wait({ purpose, onDone, onTimeout, onCancel, onSlow, onSlowEnd, task }: Props) {
   const [step, setStep] = useState(0)
   const [cancelled, setCancelled] = useState(false)
   const cbs = useRef({ onDone, onTimeout, onSlow, onSlowEnd })
   cbs.current = { onDone, onTimeout, onSlow, onSlowEnd }
 
   useEffect(() => {
+    let alive = true
+    if (task) {
+      task.then(
+        () => alive && cbs.current.onDone(),
+        () => alive && cbs.current.onTimeout(),
+      )
+    }
     const cancel = startWait({
-      durationMs: MOCK_WAIT_MS,
+      durationMs: task ? TIMEOUT_MS : MOCK_WAIT_MS,
       stepMs: STEP_INTERVAL_MS,
       steps: STEPS.length,
       slowMs: SLOW_TOAST_MS,
@@ -36,6 +45,7 @@ export function Wait({ purpose, onDone, onTimeout, onCancel, onSlow, onSlowEnd }
       onTimeout: () => cbs.current.onTimeout(),
     })
     return () => {
+      alive = false
       cancel()
       cbs.current.onSlowEnd()
     }

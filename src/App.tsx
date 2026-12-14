@@ -11,6 +11,7 @@ import { Check } from './screens/Check'
 import { Review } from './screens/Review'
 import { Final } from './screens/Final'
 import { Stepper } from './components/Stepper'
+import { analyzeWithAI } from './lib/ai'
 import { buildCards, composeFinal, initialDecision, type Decision, type FinalMode } from './lib/review'
 import { deleteVersion, loadVersions, isTrialBlocked, markTrialUsed, resetTrial, saveVersion, type LoadResult } from './lib/storage'
 import { RECHECK_MS } from './constants/timing'
@@ -32,6 +33,8 @@ export default function App() {
   const [finalMode, setFinalMode] = useState<FinalMode>('reviewed')
   const [pendingN, setPendingN] = useState(0)
   const resetDecisions = useRef(false)
+  const [task, setTask] = useState<Promise<void> | undefined>(undefined)
+  const abortRef = useRef<AbortController | null>(null)
   const slowToast = useRef<number | null>(null)
   const [overlay, setOverlay] = useState<OverlayId>(null)
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
@@ -105,12 +108,26 @@ export default function App() {
   const stepNo = screen === 'entry' ? 1 : screen === 'wait' ? (purpose === 'analyze' ? 1 : 2) : screen === 'check' ? 2 : screen === 'review' ? 3 : 4
   const historyLines = form.history.split('\n').map((l) => l.trim()).filter(Boolean)
   const startWaiting = (p: Purpose) => {
+    abortRef.current?.abort()
+    setTask(undefined)
     if (p === 'analyze') {
-      const sc = matchScenario(form.url, form.body)
-      setScenario(sc)
-      setReqs(sc.requirements.map((r) => ({ ...r })))
       setRechecking({})
       setRechecked({})
+      if (errorMode) {
+        // [오류 체험]: AI를 부르지 않고 실패 장면만 재현한다
+        const sc = matchScenario(form.url, form.body)
+        setScenario(sc)
+        setReqs(sc.requirements.map((r) => ({ ...r })))
+      } else {
+        const ac = new AbortController()
+        abortRef.current = ac
+        setTask(
+          analyzeWithAI(form, ac.signal).then((sc) => {
+            setScenario(sc)
+            setReqs(sc.requirements.map((r) => ({ ...r })))
+          }),
+        )
+      }
     }
     setPurpose(p)
     setScreen('wait')
@@ -221,7 +238,11 @@ export default function App() {
           purpose={purpose}
           onDone={finishWait}
           onTimeout={failWait}
-          onCancel={() => setScreen(purpose === 'analyze' ? 'entry' : 'check')}
+          task={purpose === 'analyze' ? task : undefined}
+          onCancel={() => {
+            abortRef.current?.abort()
+            setScreen(purpose === 'analyze' ? 'entry' : 'check')
+          }}
           onSlow={showSlow}
           onSlowEnd={clearSlow}
         />
@@ -280,6 +301,17 @@ export default function App() {
         <Overlay titleId="ov04-t" onClose={() => setOverlay(null)}>
           <h2 id="ov04-t">{COPY.C14b}</h2>
           <div className="btn-row">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                resetTrial()
+                setOverlay(null)
+                toast(EXTRA.resetTrialDone)
+              }}
+            >
+              {EXTRA.resetTrial}
+            </button>
             <button type="button" className="btn btn-primary" onClick={() => setOverlay(null)}>
               {EXTRA.closeBtn}
             </button>
