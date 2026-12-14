@@ -4,6 +4,7 @@
 |---|---|
 | Vercel 라이브 URL | `https://aipm-mini2-gongofit.vercel.app` |
 | GitHub | https://github.com/yourrhdiddl/aipm-mini2-gongofit |
+| Notion 기획 허브 | https://app.notion.com/p/43631db8e0ba813a8062e3112679bc55 |
 | Jira 보드 | https://yourrhdiddl.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog |
 
 서비스명 Verity. 레포 이름(aipm-mini2-gongofit)과 Vercel 주소는 초기 임시 이름 기준이다. 모든 문서는 하늘 님 검토 전 초안.
@@ -78,4 +79,4 @@
 `CLAUDE.md` · `openspec/` · `docs/prd.md` · `docs/policy.md` · `docs/jira-tickets.md` · `docs/decision-log.md` · `docs/demo-script.md`
 
 ## 9. Jira 티켓 매핑 요약 (상세는 `docs/jira-tickets.md`)
-노션 Epic(EP-1~4 SCRUM-12~15)·Story(SCRUM-16~21·28)는 그대로 쓰고, 이 레포의 TASK-01~08은 화면 단위 구현 분해이며 노션 Sprint 1 Task(SCRUM-3~11, 62·63)와 층이 달라 번호가 1:1로 맞지 않는다. 대응: TASK-02·07 → SCRUM-8, TASK-04 → SCRUM-4·5·6·7, TASK-05 → SCRUM-10, 나머지 TASK의 SCRUM 번호는 [미확인]. Jira 보드 링크: [미확인: 사용자 입력 필요].
+노션 Epic(EP-1~4 SCRUM-12~15)·Story(SCRUM-16~21·28)는 그대로 쓰고, 이 레포의 TASK-01~08은 화면 단위 구현 분해이며 노션 Sprint 1 Task(SCRUM-3~11, 62·63)와 층이 달라 번호가 1:1로 맞지 않는다. 대응: TASK-02·07 → SCRUM-8, TASK-04 → SCRUM-4·5·6·7, TASK-05 → SCRUM-10, 나머지 TASK의 SCRUM 번호는 [미확인]. Jira 보드: https://yourrhdiddl.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog.
