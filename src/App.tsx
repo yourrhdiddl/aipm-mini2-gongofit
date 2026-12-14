@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { COPY, EXTRA, EXTRA2 } from './constants/copy'
 import { TOAST_MS } from './constants/timing'
-import { SCENARIOS, matchScenario } from './data/scenarios'
+import { KNOWN_COMPANIES, SCENARIOS, matchScenario } from './data/scenarios'
 import { Header } from './components/Header'
 import { Overlay } from './components/Overlay'
 import { ToastRegion, type ToastItem } from './components/Toast'
 import { Entry, type FocusField } from './screens/Entry'
 import { Wait, type Purpose } from './screens/Wait'
 import { Check } from './screens/Check'
+import { Review } from './screens/Review'
+import { buildCards, initialDecision, type Decision, type FinalMode } from './lib/review'
 import { deleteVersion, loadVersions, markTrialUsed, readTrial, resetTrial, type LoadResult } from './lib/storage'
 import { RECHECK_MS } from './constants/timing'
 import type { FormState, Requirement, Scenario } from './types'
@@ -24,6 +26,10 @@ export default function App() {
   const [reqs, setReqs] = useState<Requirement[]>([])
   const [rechecking, setRechecking] = useState<Record<string, boolean>>({})
   const [rechecked, setRechecked] = useState<Record<string, string>>({})
+  const [decisions, setDecisions] = useState<Record<string, Decision>>({})
+  const [finalMode, setFinalMode] = useState<FinalMode>('reviewed')
+  const [pendingN, setPendingN] = useState(0)
+  const resetDecisions = useRef(false)
   const slowToast = useRef<number | null>(null)
   const [overlay, setOverlay] = useState<OverlayId>(null)
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
@@ -50,6 +56,7 @@ export default function App() {
     if (id !== null) setToasts((t) => t.filter((x) => x.id !== id))
     slowToast.current = null
   }
+  const cards = useMemo(() => buildCards(reqs, scenario), [reqs, scenario])
   const historyLines = form.history.split('\n').map((l) => l.trim()).filter(Boolean)
   const startWaiting = (p: Purpose) => {
     if (p === 'analyze') {
@@ -76,7 +83,37 @@ export default function App() {
   const finishWait = () => {
     if (errorMode) return failWait()
     if (purpose === 'analyze') markTrialUsed() // P-04: SC-03 결과 도달 시 체험 소진
+    if (purpose === 'suggest') {
+      // 지난 승인 내용은 유지하고(P-01), [다시 제안받기](C-45)일 때만 처음부터 다시 받는다
+      const keep = resetDecisions.current ? {} : decisions
+      resetDecisions.current = false
+      const next: Record<string, Decision> = {}
+      for (const c of cards) next[c.itemId] = keep[c.itemId] ?? initialDecision(c)
+      setDecisions(next)
+      setFinalMode('reviewed')
+    }
     setScreen(purpose === 'analyze' ? 'check' : 'review')
+  }
+  const goFinal = (mode: FinalMode) => {
+    setFinalMode(mode)
+    setOverlay(null)
+    setScreen('final')
+  }
+  const viewFinal = () => {
+    const n = cards.filter((c) => decisions[c.itemId]?.status === 'pending').length
+    if (n > 0) {
+      setPendingN(n)
+      setOverlay('ov03')
+    } else goFinal('reviewed')
+  }
+  const showPending = () => {
+    setOverlay(null)
+    const c = cards.find((x) => decisions[x.itemId]?.status === 'pending')
+    if (!c) return
+    setTimeout(() => {
+      document.getElementById('card-' + c.itemId)?.scrollIntoView({ block: 'center' })
+      document.getElementById('card-h-' + c.itemId)?.focus({ preventScroll: true })
+    }, 0)
   }
   const recheck = (id: string) => {
     setRechecking((m) => ({ ...m, [id]: true }))
@@ -166,7 +203,22 @@ export default function App() {
           }}
         />
       )}
-      {(screen === 'review' || screen === 'final') && <main className="screen">{screen} (다음 TASK)</main>}
+      {screen === 'review' && (
+        <Review
+          cards={cards}
+          decisions={decisions}
+          historyText={form.history}
+          known={KNOWN_COMPANIES}
+          onChange={(id, d) => setDecisions((m) => ({ ...m, [id]: d }))}
+          onViewFinal={viewFinal}
+          onRetry={() => {
+            resetDecisions.current = true
+            startWaiting('suggest')
+          }}
+          onBack={() => setScreen('check')}
+        />
+      )}
+      {screen === 'final' && <main className="screen" data-mode={finalMode}>{screen} (다음 TASK)</main>}
 
       {overlay === 'ov04' && (
         <Overlay titleId="ov04-t" onClose={() => setOverlay(null)}>
@@ -174,6 +226,19 @@ export default function App() {
           <div className="btn-row">
             <button type="button" className="btn btn-primary" onClick={() => setOverlay(null)}>
               {EXTRA.closeBtn}
+            </button>
+          </div>
+        </Overlay>
+      )}
+      {overlay === 'ov03' && (
+        <Overlay titleId="ov03-t" onClose={() => setOverlay(null)}>
+          <h2 id="ov03-t">{COPY.C62.title(pendingN)}</h2>
+          <div className="btn-row">
+            <button type="button" className="btn btn-primary" onClick={showPending}>
+              {COPY.C62.review}
+            </button>
+            <button type="button" className="btn" onClick={() => goFinal('reviewed')}>
+              {COPY.C62.saveAsIs}
             </button>
           </div>
         </Overlay>
