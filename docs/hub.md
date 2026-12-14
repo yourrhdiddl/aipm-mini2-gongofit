@@ -4,7 +4,7 @@
 |---|---|
 | Vercel 라이브 URL | `https://aipm-mini2-gongofit.vercel.app` |
 | GitHub | https://github.com/yourrhdiddl/aipm-mini2-gongofit |
-| Notion 기획 허브 | https://app.notion.com/p/43631db8e0ba813a8062e3112679bc55 |
+| Notion 기획 허브 | https://app.notion.com/p/43631db8e0ba8160b41ce08db42ee2fd |
 | Jira 보드 | https://yourrhdiddl.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog |
 
 서비스명 Verity. 레포 이름(aipm-mini2-gongofit)과 Vercel 주소는 초기 임시 이름 기준이다. 모든 문서는 하늘 님 검토 전 초안.
