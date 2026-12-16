@@ -85,7 +85,9 @@ export const COPY = {
 // ---- 아래는 spec.md 5절 표에 없는 보조 문구. 화면 동작에 꼭 필요한 최소한만 둔다. ----
 export const EXTRA = {
   // spec.md 6절
-  demoNote: '데모 버전이라 외부 AI 호출 없이 예시 결과로 동작해요',
+  demoNote: '입력한 공고와 이력은 분석을 위해 Google Gemini로 전송돼요. 이름·연락처는 넣지 말아 주세요.',
+  storageNote: '저장한 지원은 이 브라우저에만 보관돼요.',
+  contactNote: '문의: yourrhdiddl@gmail.com',
   // SC-01 입력 라벨
   urlLabel: '공고 주소(URL)',
   urlPlaceholder: 'https://',

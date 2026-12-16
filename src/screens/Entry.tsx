@@ -210,6 +210,8 @@ export function Entry(p: Props) {
       <footer className="footer">
         <p>{COPY.C14}</p>
         <p>{EXTRA.demoNote}</p>
+        <p>{EXTRA.storageNote}</p>
+        <p>{EXTRA.contactNote}</p>
         <button type="button" className="btn-link" onClick={p.onResetTrial}>
           {EXTRA.resetTrial}
         </button>
