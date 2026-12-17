@@ -63,6 +63,30 @@ ${posting}
 ${numbered}`
 }
 
+// 안전장치: 프롬프트만으로는 모델이 요구 문구를 이력 문장에 끼워 넣는 일을 막지 못한다.
+// 수정안의 글자 2개 조합 중 원래 이력 문장에 없는 비율이 NEW_RATIO_MAX를 넘으면
+// 원문에 없는 사실을 더한 것으로 보고 버린다. 어순만 바꾼 수정안은 통과한다.
+// 예시 10종 측정: 정상 표현은 0~0.18, 사실을 더한 수정안은 0.26 이상이었다.
+const NEW_RATIO_MAX = 0.2
+const bigrams = (s) => {
+  const t = String(s).replace(/[\s.,]/g, '')
+  const out = []
+  for (let i = 0; i < t.length - 1; i++) out.push(t.slice(i, i + 2))
+  return out
+}
+function guardSuggestions(list, historyLines) {
+  if (!Array.isArray(list)) return []
+  return list.filter((s) => {
+    const src = historyLines[Number(s?.sourceSentenceId)]
+    if (typeof src !== 'string' || typeof s?.text !== 'string') return false
+    const seen = new Set(bigrams(src))
+    const grams = bigrams(s.text)
+    if (grams.length === 0) return false
+    const fresh = grams.filter((g) => !seen.has(g)).length
+    return fresh / grams.length <= NEW_RATIO_MAX
+  })
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' })
@@ -101,6 +125,7 @@ export default async function handler(req, res) {
       const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? ''
       let parsed
       try { parsed = JSON.parse(text) } catch { return res.status(502).json({ error: 'bad_json' }) }
+      parsed.suggestions = guardSuggestions(parsed.suggestions, historyLines)
       return res.status(200).json({ ...parsed, historyCount: historyLines.length })
     } catch {
       lastStatus = 0
