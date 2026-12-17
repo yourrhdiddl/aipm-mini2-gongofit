@@ -69,6 +69,7 @@ ${numbered}`
 // 어순만 바꾼 수정안은 통과한다.
 // 예시 10종 측정: 정상 표현은 0~0.18, 사실을 더한 수정안은 0.26 이상이었다.
 const NEW_RATIO_MAX = 0.2
+const NEW_COUNT_MAX = 6
 const bigrams = (s) => {
   const t = String(s).replace(/[\s.,]/g, '')
   const out = []
